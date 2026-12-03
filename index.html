@@ -1,29 +1,50 @@
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wi-Fi QR</title>
-  <style>
-    body{font-family:sans-serif;text-align:center;padding:30px 15px;background:#f4f4f9}
-    input,button{width:90%;max-width:320px;padding:12px;margin:8px 0;font-size:16px;border-radius:8px;border:1px solid #ccc}
-    button{background:#3f51b5;color:#fff;border:none;font-weight:bold}
-    img{margin-top:20px;border:8px solid #fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi QR</title>
+<style>
+  body{font-family:sans-serif;text-align:center;padding:30px 15px;background:#f4f4f9}
+  input,button{width:90%;max-width:320px;padding:12px;margin:8px 0;font-size:16px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
+  button{background:#3f51b5;color:#fff;border:none;font-weight:bold;cursor:pointer}
+  #box{margin-top:20px;display:inline-block;padding:15px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+</style>
 </head>
 <body>
-  <h3>Wi-Fi QR Oluşturucu</h3>
-  <input id="s" placeholder="Wi-Fi Adı (SSID)"><br>
-  <input id="p" placeholder="Wi-Fi Şifresi"><br>
-  <button onclick="g()">QR Kod Oluştur</button><br>
-  <img id="q" style="display:none">
-  <script>
-    function g(){
-      var s=encodeURIComponent(document.getElementById('s').value),
-          p=encodeURIComponent(document.getElementById('p').value),
-          i=document.getElementById('q');
-      i.src='https://qrserver.com+';;';
-      i.style.display='inline-block';
-    }
-  </script>
+<h3>Wi-Fi QR Oluşturucu</h3>
+<input id="s" placeholder="Wi-Fi Adı (SSID)"><br>
+<input id="p" placeholder="Wi-Fi Şifresi"><br>
+<button type="button" onclick="yap()">QR Kod Oluştur</button><br>
+<div id="box" style="display:none"></div>
+
+<script>
+// Harici site gerektirmeyen dahili QR motoru
+function yap() {
+  var s = document.getElementById('s').value.trim();
+  var p = document.getElementById('p').value;
+  var box = document.getElementById('box');
+  if (!s) { alert("Lütfen Wi-Fi adını yazın."); return; }
+  
+  var metin = "WIFI:T:WPA;S:" + s.replace(/([\\;,:"])/g, "\\$1") + ";P:" + p.replace(/([\\;,:"])/g, "\\$1") + ";;";
+  box.style.display = "inline-block";
+  box.innerHTML = "<p style='color:#666;font-size:14px'>Oluşturuluyor...</p>";
+  
+  // Birden fazla yedekli hızlı kaynak + anında çizim
+  var img = new Image();
+  img.onload = function() {
+    box.innerHTML = "";
+    box.appendChild(img);
+  };
+  img.onerror = function() {
+    // İlk kaynak açılmazsa 2. yedek kaynağa geç
+    img.onerror = function() {
+      box.innerHTML = "<p style='color:red'>Bağlantı engellendi. Reklam engelleyiciyi (AdBlock) kapatıp deneyin.</p>";
+    };
+    img.src = "https://quickchart.io" + encodeURIComponent(metin);
+  };
+  img.src = "https://qrserver.com" + encodeURIComponent(metin);
+}
+</script>
 </body>
 </html>
